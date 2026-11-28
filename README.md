@@ -9,107 +9,122 @@
 
 > Prototipo conceptual. Andina Alimentos, sus personas y todas las cifras son ficticias. Los personajes y la marca son del kit que Mycelium entregó para el hackathon.
 
-**¿Usamos herramientas no-code?** No. La aplicación es código propio en HTML, CSS y JavaScript, escrito con Claude Code y publicado como página de Claude (Artifact). Por eso entregamos este repositorio con la explicación de la aplicación, sus flujos y su arquitectura.
+**¿Usamos herramientas no-code?** No. La aplicación es código propio en HTML, CSS y JavaScript, escrito con Claude Code y publicado como página de Claude (Artifact).
 
-## El problema
+## La idea
 
-En una pyme, las promesas de pago viven en el WhatsApp de ventas, de bodega o de la dueña. Finanzas no las ve y cobra a ciegas. En la demo, Martín (finanzas de Andina Alimentos) está por enviar un cobro firme por una factura vencida de $6,2M. Lo que no sabe es que el cliente ya le prometió a Sofía, de ventas, un abono de $3M para el lunes 30.
+En una pyme, las promesas de pago viven en el WhatsApp de ventas, de bodega o de la dueña, y Finanzas cobra sin verlas. En la demo, Martín está por enviar un cobro firme por una factura vencida de $6,2M. No sabe que el cliente ya le prometió a Sofía, de ventas, un abono de $3M para el lunes 30.
 
-## La solución
-
-Mycelium arranca con una entrevista en la que Myko lee las fuentes antes de preguntar. Después arma el mapa del área de Finanzas y encuentra las promesas de pago que nadie había anotado. De los $38M de cartera vencida, $26M tienen fecha comprometida en WhatsApp y $12M siguen sin fecha.
-
-En el día a día, la promesa se vuelve una pieza nueva de memoria del cerebro, con su cita textual y su fuente. Esa misma memoria cambia tres decisiones:
-
-1. **Cobranza.** Reishi ajusta el borrador para reconocer el abono y pedir fecha para el saldo. Martín revisa y aprueba. Nada se envía sin su sí.
-2. **Crédito.** Ante «¿Le damos 60 días a Hotel Casa Verde?», cruza la política de crédito, el comité y la lista de precios.
-3. **Caja.** La proyección de diciembre cuenta cada promesa según cuánto cumple ese cliente su palabra.
-
-Además, Mycelium no comparte datos con las demás áreas, comparte respuestas. Si Sofía pregunta «¿Grano de Oro está al día?», recibe un semáforo y una recomendación, nunca montos ni facturas.
+«Lo prometido es deuda» convierte cada promesa en una pieza de memoria del cerebro de Mycelium, con su cita textual y su fuente. El primer día revela que de $38M vencidos, $26M ya tenían fecha comprometida en WhatsApp. Desde ahí, la misma memoria corrige cobros, decisiones de crédito y la proyección de caja.
 
 ## Flujos
 
-### 1. Primer ingreso: ¿cómo arranca?
+### Primer ingreso
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","lineColor":"#8A9183","edgeLabelBackground":"#FAF8F2"}}}%%
 flowchart LR
-  A[Myko escribe por WhatsApp<br>y pide permiso de solo lectura] --> B[Lee correo, Drive<br>y grupos de WhatsApp]
-  B --> C[Entrevista de 5 preguntas,<br>cada una con su sospecha y fuente]
-  C --> D[Mapa del área:<br>dónde vive cada dato y qué falta]
-  D --> E[Reglas para compartir:<br>respuestas, no datos]
-  E --> F[Hallazgo del primer día:<br>$38M = $26M con fecha + $12M sin fecha]
+  A["<b>Permiso</b><br>Myko escribe por WhatsApp<br>y pide solo lectura"]
+  B["<b>Lectura</b><br>correo, Drive<br>y grupos de WhatsApp"]
+  C["<b>Entrevista</b><br>5 preguntas, cada una<br>con su sospecha y fuente"]
+  D["<b>Mapa del área</b><br>dónde vive cada dato<br>y qué ve cada área"]
+  E["<b>Hallazgo del día 1</b><br>$38M vencidos<br>$26M con fecha<br>$12M sin fecha"]
+  A --> B --> C --> D --> E
+  classDef step fill:#EEF1E8,stroke:#6B7D57,color:#15140F
+  classDef key fill:#15293B,stroke:#15293B,color:#FFFFFF
+  class A,B,C,D step
+  class E key
 ```
 
-La entrevista se puede responder con voz o con respuestas sugeridas. Myko habla con síntesis de voz en español de Colombia.
+Martín responde con su voz o con respuestas sugeridas, y Myko le habla en español de Colombia. En el prototipo, la lectura de las fuentes del primer día está ilustrada con datos ficticios. La lectura real con IA ocurre en el panel «En vivo».
 
-### 2. Uso diario: el cobro que cambió (recorrido principal de la demo)
+### Uso diario · el cobro que cambió
+
+Este es el recorrido principal de la demo.
 
 ```mermaid
-sequenceDiagram
-  actor M as Martín (Finanzas)
-  participant V as Panel «En vivo»
-  participant IA as Claude (extracción)
-  participant R as Reglas de validación
-  participant C as Cerebro (estado de la sesión)
-  M->>V: Pega el chat de Grano de Oro, sube el .txt o una captura
-  V->>IA: Busca promesas de pago
-  IA-->>V: Hallazgos en JSON con tipo, cliente, factura, monto, fecha y cita
-  V->>R: ¿La factura existe? ¿El monto y la fecha son válidos? ¿La cita está en el chat?
-  R-->>M: Muestra la promesa con su cita y lo que falta
-  M->>C: «Agregar al cerebro»
-  C-->>M: Sin fecha: $12M → $9M · Proyección de caja ajustada
-  M->>C: «Revisar el borrador de Grano de Oro»
-  C-->>M: Borrador con abono de $3M el 30 de noviembre y $3,2M por acordar
-  M->>C: Edita y aprueba el borrador
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","lineColor":"#8A9183","edgeLabelBackground":"#FAF8F2"}}}%%
+flowchart TB
+  subgraph L["1 · Leer en el panel En vivo"]
+    direction LR
+    chat["Chat de Grano de Oro<br>texto, .txt o captura"] --> ia["Claude extrae<br>las promesas con su cita"] --> val{"¿Factura, monto,<br>fecha y cita<br>coinciden?"}
+    val -- no --> pend["Queda como pendiente<br>sin cambiar cifras"]
+  end
+  subgraph R["2 · Agregar al cerebro"]
+    direction LR
+    add["Promesa de $3M<br>para el lunes 30"] --> c1["Cartera sin fecha<br>$12M → $9M"]
+    add --> c2["Mínimo de caja<br>$41,24M → $41,99M"]
+    add --> c3["Sofía ve a Grano de Oro<br>en amarillo, con promesa"]
+  end
+  subgraph D["3 · Decidir en la Bandeja"]
+    direction LR
+    bor["Borrador actualizado<br>abono de $3M<br>$3,2M por acordar"] --> ok["Martín edita y aprueba<br>nada sale sin su sí"]
+  end
+  L -- sí --> R --> D
+  classDef step fill:#EEF1E8,stroke:#6B7D57,color:#15140F
+  classDef ai fill:#D4F5EE,stroke:#0F9F86,color:#06352D
+  classDef key fill:#15293B,stroke:#15293B,color:#FFFFFF
+  classDef warn fill:#F6E7E3,stroke:#9F4937,color:#5A2318
+  class chat,add,c1,c2,c3,bor step
+  class ia,val ai
+  class ok key
+  class pend warn
+  style L fill:#FAF8F2,stroke:#C9C4B2,color:#15140F
+  style R fill:#FAF8F2,stroke:#C9C4B2,color:#15140F
+  style D fill:#FAF8F2,stroke:#C9C4B2,color:#15140F
 ```
 
-### 3. Los tres casos diarios y la gobernanza
+### Las preguntas de cada día
 
-| Pregunta real | Qué cruza Mycelium | Acción que deja lista |
-|---|---|---|
-| «¿Quién nos debe y quién prometió pagar?» | Hoja de cartera, promesas de WhatsApp y cuánto cumple cada cliente | Bandeja de recordatorios con el tono justo. A veces la recomendación es no escribir |
-| «¿Le damos 60 días de crédito a Hotel Casa Verde?» | Política de crédito, decisión del comité y lista de precios | Propuesta a 30 días y borrador de excepción para que decida Laura |
-| «Prepárame el flujo de caja de diciembre» | Caja, nómina y primas, más las promesas ponderadas | Proyección semanal, alerta bajo $40M y resumen para el comité |
-| Sofía: «¿Grano de Oro está al día?» | Regla de respuesta para Ventas | Semáforo y recomendación, sin montos ni facturas |
+| Quién pregunta | Pregunta | Qué cruza Mycelium | Qué deja listo |
+|---|---|---|---|
+| Martín | «¿Quién nos debe y quién prometió pagar?» | Hoja de cartera, promesas y cuánto cumple cada cliente | Recordatorios con el tono justo. A veces la recomendación es no escribir |
+| Martín | «¿Le damos 60 días de crédito a Hotel Casa Verde?» | Política de crédito, decisión del comité y lista de precios | Propuesta a 30 días y borrador de excepción para que decida Laura |
+| Martín | «Prepárame el flujo de caja de diciembre» | Caja, nómina, primas y promesas ponderadas | Proyección semanal con alerta bajo $40M y resumen para el comité |
+| Sofía, de ventas | «¿Grano de Oro está al día?» | La regla de respuesta para Ventas | Semáforo y recomendación, sin montos ni facturas |
+
+Mycelium no comparte los datos de Finanzas con otras áreas. Comparte respuestas, según reglas por pregunta.
 
 ## Arquitectura
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","lineColor":"#8A9183","edgeLabelBackground":"#FAF8F2"}}}%%
 flowchart TB
-  subgraph Pagina["Página web (un solo archivo HTML)"]
-    UI[13 pantallas: onboarding,<br>Bandeja, crédito, caja, gobernanza]
-    Datos[Universo de datos ficticio:<br>cartera, clientes, caja]
-    Val[Validación de hallazgos]
-    Estado[Estado en memoria de la sesión]
+  subgraph WEB["Página publicada en claude.ai · un archivo HTML, sin servidor"]
+    direction LR
+    w["Chat de WhatsApp<br>texto, .txt o captura"] --> s["<b>Claude</b><br>extrae hallazgos<br>en JSON"] --> val{"Validación<br>contra la<br>cartera"} --> st["<b>Estado</b><br>de la sesión"]
+    data[("Cartera y caja<br>ficticias")] --> val
+    st --> v1["Lo prometido<br>$12M → $9M sin fecha"]
+    st --> v2["Bandeja<br>borrador actualizado"]
+    st --> v3["Flujo de caja<br>promesa ponderada"]
+    st --> v4["Lo que ve Sofía<br>semáforo sin montos"]
   end
-  subgraph Claude["Capacidades de la página en claude.ai"]
-    S[sample: extracción con IA<br>de texto o captura]
-    T[tts: voz de Myko]
-    D[dictation: dictado]
+  subgraph CC["Claude Code"]
+    direction LR
+    k1["Chats exportados<br>y CSV de cartera"] --> k["Skill<br><b>/lo-prometido</b>"] --> vault[("Vault de Markdown<br>una nota por promesa")]
   end
-  subgraph Skill["Skill /lo-prometido en Claude Code"]
-    K[Lee chats exportados<br>y el CSV de cartera]
-    N[Escribe una nota por promesa<br>en un vault de Markdown]
-  end
-  UI --> S --> Val --> Estado --> UI
-  UI --> T
-  UI --> D
-  Datos --> UI
-  K --> N
+  WEB ~~~ CC
+  classDef step fill:#EEF1E8,stroke:#6B7D57,color:#15140F
+  classDef ai fill:#D4F5EE,stroke:#0F9F86,color:#06352D
+  classDef key fill:#15293B,stroke:#15293B,color:#FFFFFF
+  class w,data,v1,v2,v3,v4,k1 step
+  class s,val,k ai
+  class st,vault key
+  style WEB fill:#FAF8F2,stroke:#C9C4B2,color:#15140F
+  style CC fill:#FAF8F2,stroke:#C9C4B2,color:#15140F
 ```
 
-### Componentes
+| Pieza | Qué hace |
+|---|---|
+| **Interfaz** | Un archivo HTML con CSS y JavaScript, sin frameworks ni servidor. Funciona en escritorio y celular |
+| **Extracción con IA** | La capacidad `sample` envía el chat o la captura a Claude, que responde en JSON con cada hallazgo marcado como promesa, pago parcial o evasiva. «Lo estamos revisando» cuenta como evasiva |
+| **Validación** | Una promesa se registra solo si la factura y el cliente existen en la cartera, el monto no supera la deuda, la fecha es válida y la cita aparece textual en el chat |
+| **Estado** | Al registrar una promesa se actualizan juntos el resumen de cartera, la Bandeja, la caja y la respuesta a Sofía. Vive en la sesión del navegador |
+| **Voz** | `tts` da voz a Myko y `dictation` permite responder la entrevista o dictar una promesa |
+| **Modo guion** | Sin conexión, la página reproduce el ejemplo de Grano de Oro sin IA. Es el respaldo del pitch |
+| **Skill `/lo-prometido`** | Corre en Claude Code con el formato de AI Brain Starter. Lee chats exportados y el CSV, y guarda una nota por promesa. Con 6 chats de ejemplo da $29M con fecha y $9M sin fecha, igual que la página |
 
-- **Interfaz.** Un único archivo HTML con CSS y JavaScript sin frameworks. Funciona en escritorio y en celular. Usa las tipografías Schibsted Grotesk y Fragment Mono, y los personajes del kit de Mycelium incrustados en la página.
-- **Datos.** Un universo ficticio coherente: $38M de cartera vencida en 7 facturas, 6 chats de ejemplo y una proyección de caja semanal. Todas las pantallas leen las mismas cifras.
-- **IA en vivo.** En claude.ai la página usa la capacidad `sample` para enviar el chat o la captura a Claude con un prompt de extracción. La respuesta llega como JSON con hallazgos de tipo promesa, pago parcial o evasiva. «Lo estamos revisando» no cuenta como promesa.
-- **Validación antes de registrar.** El código acepta una promesa solo si la factura y el cliente existen en la cartera, si el monto es positivo y no supera la deuda, si la fecha es válida y futura, y si la cita aparece textual en el chat. Lo que no cumple se muestra como pendiente y no cambia ninguna cifra.
-- **Estado.** Al agregar una promesa se actualizan en la misma sesión el resumen de cartera, la Bandeja, la proyección de caja y la respuesta que recibe Sofía.
-- **Voz y dictado.** Las capacidades `tts` y `dictation` de claude.ai dan voz a Myko en español de Colombia y permiten responder la entrevista o dictar una promesa.
-- **Modo guion.** Sin conexión, la misma página reproduce el ejemplo de Grano de Oro sin IA. Sirve como respaldo durante el pitch.
-- **Skill `/lo-prometido`.** Es una skill para Claude Code con el formato de AI Brain Starter. Lee chats exportados de WhatsApp y el CSV de cartera, cita cada promesa y guarda una nota por promesa en un vault. Nunca envía mensajes. Con los 6 chats de ejemplo da $29M con promesa y $9M sin promesa, las mismas cifras que la maqueta.
-
-### La promesa como memoria del cerebro
+### La promesa como memoria
 
 ```yaml
 type: promesa
@@ -126,19 +141,17 @@ confidence: 0.9
 last_verified: 2026-11-24
 ```
 
-Los últimos campos siguen el contrato de memoria tipada de AI Brain Starter, así que una promesa se puede consultar y verificar como cualquier otro dato del cerebro.
+`provenance`, `confidence` y `last_verified` siguen el contrato de memoria tipada de AI Brain Starter. Así, una promesa se consulta y se verifica como cualquier otro dato del cerebro.
 
-## Seguridad y privacidad
+## Privacidad y control
 
-- Myko solo pide permisos de lectura. Ningún mensaje sale hacia un cliente sin la aprobación de Martín.
-- Cada área recibe respuestas según reglas por pregunta. Ventas ve un semáforo, Operaciones un sí o un «pausar», y solo Finanzas y la dirección ven los montos.
-- La IA no puede inventar. Si falta un dato, aparece como pendiente, por ejemplo «Falta la fecha del saldo».
-- En la versión publicada, la extracción corre con la cuenta de Claude de quien abre la página.
+- Myko pide solo permisos de lectura.
+- Ningún mensaje sale hacia un cliente sin la aprobación de Martín.
+- Solo Finanzas y la dirección ven montos. Ventas recibe un semáforo y Operaciones un «sí» o un «pausar».
+- En la página publicada, la extracción usa la cuenta de Claude de quien la abre.
 
-## Cómo se implementaría en Mycelium
+## Cómo llega a Mycelium
 
-Solo se agrega una pieza nueva, **la promesa**. El resto reutiliza lo que Mycelium ya tiene: Pregúntale, la Bandeja, Amanita para permisos y registro, Reishi para la caja, y la entrevista y la memoria tipada de AI Brain Starter. El piloto propuesto dura dos semanas con una pyme real, a partir de un chat exportado y el CSV de cartera. Mide las promesas encontradas, los recordatorios evitados, los días de cartera y las horas de cobranza.
+La única pieza nueva es **la promesa**. Todo lo demás ya existe en Mycelium: Pregúntale, la Bandeja, Amanita para permisos y registro, Reishi para la caja, y la entrevista y la memoria tipada de AI Brain Starter.
 
-## Equipo
-
-**J&R** · Hackathon Mycelium 2026
+Proponemos un piloto de dos semanas con una pyme real, a partir de un chat exportado y el CSV de cartera. Mediríamos las promesas encontradas, los recordatorios evitados, los días de cartera y las horas de cobranza.
