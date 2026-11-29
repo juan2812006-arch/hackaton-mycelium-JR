@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | **Demo** | https://claude.ai/artifact/6N7C1TW3EjZcBr3c341mdT |
-| **Pitch** | Pendiente de publicar |
+| **Pitch** | https://youtu.be/gHfEs6luejo |
 
-**Cómo abrir la demo.** Sin sesión en Claude, la demo abre en modo guion: el recorrido completo funciona con el chat de ejemplo de Grano de Oro. Con una sesión iniciada en claude.ai, en Chrome, se activa la IA en vivo, que lee cualquier chat pegado, un archivo .txt o una captura, y la voz de Myko. El video del pitch muestra este modo en vivo.
+**Cómo abrir la demo.** Sin sesión en Claude, la demo abre en modo guion: el recorrido completo funciona con el chat de ejemplo de Grano de Oro. Con una sesión iniciada en claude.ai, en Chrome, se activa la IA en vivo, que lee cualquier chat pegado, un archivo .txt o una captura, y la voz de Myko. El [video del pitch](https://youtu.be/gHfEs6luejo) muestra este modo en vivo.
 
 > Prototipo conceptual. Andina Alimentos, sus personas y todas las cifras son ficticias. Los personajes y la marca son del kit que Mycelium entregó para el hackathon.
 
