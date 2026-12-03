@@ -9,6 +9,8 @@
 
 **Cómo abrir la demo.** Sin sesión en Claude, la demo abre en modo guion: el recorrido completo funciona con el chat de ejemplo de Grano de Oro. Con una sesión iniciada en claude.ai, en Chrome, se activa la IA en vivo, que lee cualquier chat pegado, un archivo .txt o una captura, y la voz de Myko. El [video del pitch](https://youtu.be/gHfEs6luejo) muestra este modo en vivo.
 
+**Versión final (Demo Day, 1 de diciembre).** La IA en vivo acepta una promesa escrita a mano, sin la fecha ni la hora del mensaje de WhatsApp, como la que escribiría alguien del jurado en el chat de la llamada. Por ejemplo, una promesa de Vida Sana baja la cartera sin fecha de $9M a $6,7M. Las flechas del teclado recorren la demo, la tecla L abre el panel «En vivo» y la tecla F activa la pantalla completa.
+
 > Prototipo conceptual. Andina Alimentos, sus personas y todas las cifras son ficticias. Los personajes y la marca son del kit que Mycelium entregó para el hackathon.
 
 **¿Usamos herramientas no-code?** No. La aplicación es código propio en HTML, CSS y JavaScript, escrito con Claude Code y publicado como página de Claude (Artifact).
